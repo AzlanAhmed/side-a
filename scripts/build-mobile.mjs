@@ -24,7 +24,7 @@ async function main() {
 
   await writeFile(
     path.join(www, 'js', 'runtime-config.js'),
-    `/* Android build: the UI is bundled, the engine runs on localhost. */\nglobalThis.__SIDEA_API_BASE__ = '${API_BASE}';\nglobalThis.__SIDEA_APP_VERSION__ = '${version}';\nglobalThis.__SIDEA_UPDATE_REPO__ = 'AzlanAhmed/side-a';\n`,
+    `/* Android build: the UI is bundled, the engine runs on localhost. */\nglobalThis.__SIDEA_API_BASE__ = '${API_BASE}';\nglobalThis.__SIDEA_APP_VERSION__ = '${version}';\nglobalThis.__SIDEA_UPDATE_REPO__ = 'AzlanAhmed/side-a';\nglobalThis.__SIDEA_NATIVE_APP__ = true;\n`,
   );
 
   await writeFile(

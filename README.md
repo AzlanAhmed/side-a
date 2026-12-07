@@ -78,11 +78,12 @@ git push origin main --tags
 
 ### In-app updates
 
-On open, Side A asks GitHub for the latest published release
-(`AzlanAhmed/side-a`). If it is newer than the running app version, a prompt shows the
-new version number and its changelog, with **Update now** (opens the release APK) and
-**Later** (dismisses until the next launch). The check is silent when offline, rate
-limited, or already up to date.
+The installed Android app asks GitHub for the latest published release
+(`AzlanAhmed/side-a`) whenever it opens. If it is newer than the running app version, a
+prompt shows the new version number and its changelog, with **Update now** (opens the
+release APK) and **Later** (dismisses until the next launch). The check only runs in the
+native app — the website does not show it — and stays silent when offline, rate limited,
+or already up to date.
 
 ### Configuration
 

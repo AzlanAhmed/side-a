@@ -22,6 +22,7 @@ const PLAYER_KEY = 'sidea.player.v1';
 const SEARCH_TYPES = ['songs', 'albums', 'artists', 'playlists'];
 const APP_VERSION = String(globalThis.__SIDEA_APP_VERSION__ || '1.0.0');
 const UPDATE_REPO = String(globalThis.__SIDEA_UPDATE_REPO__ || 'AzlanAhmed/side-a');
+const IS_NATIVE_APP = Boolean(globalThis.__SIDEA_NATIVE_APP__ || globalThis.Capacitor?.isNativePlatform?.());
 
 const app = {
   route: { name: 'home', parts: [], query: new URLSearchParams() },
@@ -2136,7 +2137,7 @@ function showUpdatePrompt(release, latest) {
   $('#update-later', modal).addEventListener('click', closeModal);
   $('#update-now', modal).addEventListener('click', () => {
     try {
-      if (globalThis.Capacitor?.isNativePlatform?.()) {
+      if (IS_NATIVE_APP) {
         // Capacitor hands external http(s) links to the system browser.
         location.href = target;
       } else {
@@ -2206,8 +2207,8 @@ function boot() {
 
   renderRoute();
 
-  // Check for a newer GitHub release once the shell has settled.
-  window.setTimeout(checkForUpdate, 1200);
+  // Only the installed Android app checks for a newer APK; the website does not.
+  if (IS_NATIVE_APP) window.setTimeout(checkForUpdate, 1200);
 }
 
 boot();
