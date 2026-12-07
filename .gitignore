@@ -26,3 +26,6 @@ android/app/src/main/res/xml/config.xml
 *.jks
 *.keystore
 keystore.properties
+# Exception: the public debug key is committed so CI and local builds share a
+# stable signature, which in-app updates require.
+!android/side-a-debug.keystore
