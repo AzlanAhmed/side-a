@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkgPath = path.join(root, 'package.json');
 const gradlePath = path.join(root, 'android', 'app', 'build.gradle');
+const runtimeConfigPath = path.join(root, 'public', 'js', 'runtime-config.js');
 
 function parse(v) {
   const m = String(v).trim().match(/^(\d+)\.(\d+)\.(\d+)$/);
@@ -62,6 +63,10 @@ await writeFile(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
 await replace(gradlePath, [
   [/versionCode\s+\d+/, `versionCode ${nextCode}`],
   [/versionName\s+"[^"]+"/, `versionName "${nextVersion}"`],
+]);
+
+await replace(runtimeConfigPath, [
+  [/__SIDEA_APP_VERSION__\s*=\s*'[^']+'/, `__SIDEA_APP_VERSION__ = '${nextVersion}'`],
 ]);
 
 console.log(`version ${format(current)} -> ${nextVersion} (versionCode ${nextCode})`);

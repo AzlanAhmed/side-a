@@ -55,7 +55,8 @@ The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
 ### Version system (used for every requested change)
 
 `package.json` is the version source of truth. The bump script syncs the version to the
-Android `versionName`/`versionCode` (`android/app/build.gradle`).
+Android `versionName`/`versionCode` (`android/app/build.gradle`) and to the app's runtime
+config (`public/js/runtime-config.js`).
 
 ```bash
 npm run version:patch   # 1.0.0 -> 1.0.1 (bugfix / small change)
@@ -74,6 +75,14 @@ git add -A && git commit -m "feat: your change (vX.Y.Z)"
 git tag vX.Y.Z
 git push origin main --tags
 ```
+
+### In-app updates
+
+On open, Side A asks GitHub for the latest published release
+(`AzlanAhmed/side-a`). If it is newer than the running app version, a prompt shows the
+new version number and its changelog, with **Update now** (opens the release APK) and
+**Later** (dismisses until the next launch). The check is silent when offline, rate
+limited, or already up to date.
 
 ### Configuration
 

@@ -20,6 +20,8 @@ const player = new Player($('#audio'));
 
 const PLAYER_KEY = 'sidea.player.v1';
 const SEARCH_TYPES = ['songs', 'albums', 'artists', 'playlists'];
+const APP_VERSION = String(globalThis.__SIDEA_APP_VERSION__ || '1.0.0');
+const UPDATE_REPO = String(globalThis.__SIDEA_UPDATE_REPO__ || 'AzlanAhmed/side-a');
 
 const app = {
   route: { name: 'home', parts: [], query: new URLSearchParams() },
@@ -2061,6 +2063,109 @@ function wireMediaSession() {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Updates                                                                    */
+/* -------------------------------------------------------------------------- */
+
+function versionParts(value) {
+  return String(value || '')
+    .replace(/^v/i, '')
+    .split(/[.+-]/)
+    .map((part) => Number.parseInt(part, 10) || 0);
+}
+
+function isNewerVersion(candidate, current) {
+  const next = versionParts(candidate);
+  const now = versionParts(current);
+  const length = Math.max(next.length, now.length);
+  for (let i = 0; i < length; i += 1) {
+    const a = next[i] || 0;
+    const b = now[i] || 0;
+    if (a !== b) return a > b;
+  }
+  return false;
+}
+
+function inlineNotes(text) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+}
+
+function releaseNotesHtml(body) {
+  const lines = String(body || '').split(/\r?\n/);
+  const html = [];
+  let inList = false;
+  const closeList = () => {
+    if (inList) { html.push('</ul>'); inList = false; }
+  };
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    const listItem = line.match(/^[-*]\s+(.*)$/);
+    if (listItem) {
+      if (!inList) { html.push('<ul>'); inList = true; }
+      html.push(`<li>${inlineNotes(listItem[1])}</li>`);
+      continue;
+    }
+    closeList();
+    const heading = line.match(/^#{1,6}\s+(.*)$/);
+    if (heading) {
+      html.push(`<h4>${inlineNotes(heading[1])}</h4>`);
+    } else {
+      html.push(`<p>${inlineNotes(line)}</p>`);
+    }
+  }
+  closeList();
+  return html.join('');
+}
+
+function showUpdatePrompt(release, latest) {
+  const asset = (release.assets || []).find((item) => /\.apk$/i.test(item.name || ''));
+  const target = asset?.browser_download_url || release.html_url;
+  const notes = releaseNotesHtml(release.body);
+  const modal = openModal(`
+    <div class="update-eyebrow">New pressing</div>
+    <h3>Version ${esc(latest)}</h3>
+    <p class="update-lede">You’re on ${esc(APP_VERSION)}. A newer edition of Side A is ready to install.</p>
+    <div class="update-notes">${notes || '<p>Bug fixes and polish. Tap update to install the latest release.</p>'}</div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="update-later">Later</button>
+      <button type="button" class="btn btn-primary" id="update-now">Update now</button>
+    </div>`);
+  $('#update-later', modal).addEventListener('click', closeModal);
+  $('#update-now', modal).addEventListener('click', () => {
+    try {
+      const opened = window.open(target, '_blank', 'noopener');
+      if (!opened) location.href = target;
+    } catch {
+      location.href = target;
+    }
+    closeModal();
+  });
+}
+
+async function checkForUpdate() {
+  try {
+    if (sessionStorage.getItem('sidea.update.checked')) return;
+    sessionStorage.setItem('sidea.update.checked', '1');
+  } catch { /* private mode */ }
+
+  try {
+    const response = await fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json' },
+      cache: 'no-store',
+    });
+    if (!response.ok) return;
+    const release = await response.json();
+    if (!release || release.draft || release.prerelease) return;
+    const latest = String(release.tag_name || '').replace(/^v/i, '');
+    if (!latest || !isNewerVersion(latest, APP_VERSION)) return;
+    showUpdatePrompt(release, latest);
+  } catch { /* offline, rate limited, or blocked */ }
+}
+
+/* -------------------------------------------------------------------------- */
 /* Boot                                                                       */
 /* -------------------------------------------------------------------------- */
 
@@ -2090,6 +2195,9 @@ function boot() {
   }
 
   renderRoute();
+
+  // Check for a newer GitHub release once the shell has settled.
+  window.setTimeout(checkForUpdate, 1200);
 }
 
 boot();

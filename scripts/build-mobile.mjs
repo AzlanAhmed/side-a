@@ -1,5 +1,5 @@
 /* Build the Capacitor web payload and the embedded Node engine. */
-import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const www = path.join(root, 'mobile', 'www');
 const engine = path.join(www, 'nodejs');
 const API_BASE = 'http://127.0.0.1:8787';
+const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 
 async function main() {
   console.log('[mobile] cleaning', path.relative(root, www));
@@ -23,14 +24,14 @@ async function main() {
 
   await writeFile(
     path.join(www, 'js', 'runtime-config.js'),
-    `/* Android build: the UI is bundled, the engine runs on localhost. */\nglobalThis.__SIDEA_API_BASE__ = '${API_BASE}';\n`,
+    `/* Android build: the UI is bundled, the engine runs on localhost. */\nglobalThis.__SIDEA_API_BASE__ = '${API_BASE}';\nglobalThis.__SIDEA_APP_VERSION__ = '${version}';\nglobalThis.__SIDEA_UPDATE_REPO__ = 'AzlanAhmed/side-a';\n`,
   );
 
   await writeFile(
     path.join(engine, 'package.json'),
     `${JSON.stringify({
       name: 'side-a-engine',
-      version: '1.0.0',
+      version,
       private: true,
       type: 'module',
       main: 'index.js',
