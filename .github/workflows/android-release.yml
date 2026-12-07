@@ -50,9 +50,21 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        shell: bash
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          if [ ! -d "$SDK_ROOT/cmdline-tools" ]; then
+            echo "Android command-line tools not found under $SDK_ROOT" >&2
+            exit 1
+          fi
+          BIN_DIR=$(find "$SDK_ROOT/cmdline-tools" -maxdepth 2 -type d -name bin | sort | tail -n1)
+          echo "$BIN_DIR" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          yes | "$BIN_DIR/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Install Android packages
+        shell: bash
         run: |
           sdkmanager --install \
             "platforms;android-36" \
