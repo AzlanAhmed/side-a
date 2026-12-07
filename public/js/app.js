@@ -2136,8 +2136,14 @@ function showUpdatePrompt(release, latest) {
   $('#update-later', modal).addEventListener('click', closeModal);
   $('#update-now', modal).addEventListener('click', () => {
     try {
-      const opened = window.open(target, '_blank', 'noopener');
-      if (!opened) location.href = target;
+      if (globalThis.Capacitor?.isNativePlatform?.()) {
+        // Capacitor hands external http(s) links to the system browser.
+        location.href = target;
+      } else {
+        const opened = window.open(target, '_blank');
+        if (opened) opened.opener = null;
+        else location.href = target;
+      }
     } catch {
       location.href = target;
     }
@@ -2145,24 +2151,28 @@ function showUpdatePrompt(release, latest) {
   });
 }
 
-async function checkForUpdate() {
-  try {
-    if (sessionStorage.getItem('sidea.update.checked')) return;
-    sessionStorage.setItem('sidea.update.checked', '1');
-  } catch { /* private mode */ }
+let updateCheckAttempts = 0;
 
+async function checkForUpdate() {
+  if (updateCheckAttempts >= 3) return;
+  updateCheckAttempts += 1;
   try {
     const response = await fetch(`https://api.github.com/repos/${UPDATE_REPO}/releases/latest`, {
       headers: { Accept: 'application/vnd.github+json' },
       cache: 'no-store',
     });
-    if (!response.ok) return;
+    if (!response.ok) throw new Error(`GitHub release lookup failed (${response.status})`);
     const release = await response.json();
     if (!release || release.draft || release.prerelease) return;
     const latest = String(release.tag_name || '').replace(/^v/i, '');
     if (!latest || !isNewerVersion(latest, APP_VERSION)) return;
     showUpdatePrompt(release, latest);
-  } catch { /* offline, rate limited, or blocked */ }
+  } catch {
+    // Offline, rate limited, or blocked — retry a couple of times this session.
+    if (updateCheckAttempts < 3) {
+      window.setTimeout(checkForUpdate, updateCheckAttempts * 15000);
+    }
+  }
 }
 
 /* -------------------------------------------------------------------------- */

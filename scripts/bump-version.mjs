@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const pkgPath = path.join(root, 'package.json');
+const lockPath = path.join(root, 'package-lock.json');
 const gradlePath = path.join(root, 'android', 'app', 'build.gradle');
 const runtimeConfigPath = path.join(root, 'public', 'js', 'runtime-config.js');
 
@@ -59,6 +60,15 @@ const nextCode = code(next);
 
 pkg.version = nextVersion;
 await writeFile(pkgPath, `${JSON.stringify(pkg, null, 2)}\n`);
+
+try {
+  const lock = JSON.parse(await readFile(lockPath, 'utf8'));
+  lock.version = nextVersion;
+  if (lock.packages?.['']) lock.packages[''].version = nextVersion;
+  await writeFile(lockPath, `${JSON.stringify(lock, null, 2)}\n`);
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 
 await replace(gradlePath, [
   [/versionCode\s+\d+/, `versionCode ${nextCode}`],
