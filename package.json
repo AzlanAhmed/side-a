@@ -1,0 +1,32 @@
+{
+  "name": "side-a",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An album-first music streaming app built on YouTube Music.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "mobile:prepare": "node scripts/build-mobile.mjs",
+    "mobile:sync": "npm run mobile:prepare && cap sync android",
+    "android:apk": "npm run mobile:sync && cd android && gradlew.bat assembleDebug",
+    "version:patch": "node scripts/bump-version.mjs patch",
+    "version:minor": "node scripts/bump-version.mjs minor",
+    "version:major": "node scripts/bump-version.mjs major",
+    "version:set": "node scripts/bump-version.mjs"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "youtubei.js": "^18.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^8.6.3",
+    "@capawesome/capacitor-nodejs": "^0.3.1"
+  }
+}

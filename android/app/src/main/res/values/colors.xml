@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="colorPrimary">#f3ecdd</color>
+    <color name="colorPrimaryDark">#e7dcc7</color>
+    <color name="colorAccent">#c3432b</color>
+    <color name="sidea_paper">#f3ecdd</color>
+    <color name="sidea_ink">#221c17</color>
+</resources>

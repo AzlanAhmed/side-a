@@ -1,0 +1,28 @@
+﻿node_modules/
+.env
+.DS_Store
+*.log
+
+# Generated mobile/web payload
+mobile/www/
+
+# Capacitor/Android local build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/.idea/
+android/.DS_Store
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+
+# Keystores (never commit signing keys)
+*.jks
+*.keystore
+keystore.properties
