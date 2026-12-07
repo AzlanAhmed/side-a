@@ -57,7 +57,7 @@ function applyTheme(theme) {
   const icon = resolved === 'night' ? '#i-sun' : '#i-moon';
   $('#theme-icon use')?.setAttribute('href', icon);
   $('#top-theme use')?.setAttribute('href', icon);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'night' ? '#12100c' : '#f3ecdd');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', resolved === 'night' ? '#08080b' : '#f2ede7');
 }
 
 function toggleTheme() {

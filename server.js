@@ -867,7 +867,10 @@ app.get('/api/audio/:id', async (req, res) => {
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: '1h',
   setHeaders(res, filePath) {
-    if (filePath.endsWith('sw.js') || filePath.endsWith('index.html')) {
+    /* The shell has fixed filenames, so always revalidate it: otherwise a
+       fresh install can keep an hour-old stylesheet or script after an
+       update. Images and icons can stay cached. */
+    if (/\.(?:html|css|js|webmanifest)$/.test(filePath) || filePath.endsWith('sw.js')) {
       res.setHeader('Cache-Control', 'no-cache');
     }
   },

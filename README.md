@@ -212,4 +212,5 @@ node tools/wait-health.mjs      # wait for the server to answer
 ## Credits
 
 Design and code by Side A. Built with Express, `youtubei.js`, and the open LRCLIB lyrics
-database. Typefaces: Newsreader, Inter and JetBrains Mono.
+database. Typefaces: Inter and JetBrains Mono. The glass materials switch themselves off on
+low-memory devices, when data saver is on, or when the system asks for reduced motion.

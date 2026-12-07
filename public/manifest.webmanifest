@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui", "browser"],
   "orientation": "any",
-  "background_color": "#f3ecdd",
-  "theme_color": "#f3ecdd",
+  "background_color": "#f2ede7",
+  "theme_color": "#f2ede7",
   "categories": ["music", "entertainment"],
   "icons": [
     {

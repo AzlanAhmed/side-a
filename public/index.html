@@ -5,7 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Side A — music, liner notes and all</title>
   <meta name="description" content="An album-first listening room. Search, stream and keep the records you love.">
-  <meta name="theme-color" content="#f3ecdd">
+  <meta name="theme-color" content="#f2ede7">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    /* Set theme and glass capability before first paint (no flash, no blur
+       on devices that would stutter with it). */
+    (function () {
+      var root = document.documentElement;
+      var theme = null;
+      var lite = false;
+      try {
+        var saved = JSON.parse(localStorage.getItem('sidea.library.v1') || 'null');
+        theme = saved && saved.settings && saved.settings.theme;
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+        var memory = Number(navigator.deviceMemory || 8);
+        var cores = Number(navigator.hardwareConcurrency || 8);
+        var connection = navigator.connection || {};
+        lite = reduced || connection.saveData === true || memory <= 4 || cores <= 4;
+      } catch (error) { /* private mode or old browser */ }
+      if (theme !== 'night' && theme !== 'paper') {
+        try { theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'paper'; }
+        catch (error) { theme = 'paper'; }
+      }
+      root.dataset.theme = theme;
+      root.dataset.glass = lite ? 'lite' : 'full';
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme === 'night' ? '#08080b' : '#f2ede7');
+    })();
+  </script>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -15,7 +43,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>

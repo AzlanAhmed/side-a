@@ -1,6 +1,6 @@
 /* Side A — offline shell. Audio and API stay network-only. */
 
-const VERSION = 'sidea-v3';
+const VERSION = 'sidea-v4';
 const SHELL = [
   '/',
   '/index.html',

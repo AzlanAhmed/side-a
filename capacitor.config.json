@@ -2,14 +2,14 @@
   "appId": "app.sidea.music",
   "appName": "Side A",
   "webDir": "mobile/www",
-  "backgroundColor": "#f3ecdd",
+  "backgroundColor": "#f2ede7",
   "server": {
     "androidScheme": "http",
     "cleartext": true
   },
   "android": {
     "allowMixedContent": true,
-    "backgroundColor": "#f3ecdd"
+    "backgroundColor": "#f2ede7"
   },
   "plugins": {
     "Nodejs": {
